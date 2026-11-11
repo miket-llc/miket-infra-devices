@@ -76,7 +76,7 @@ scripts/bootstrap-macos.sh     # macOS: autofs, CLI tools, Tailscale
 | **akira** | Control node + Storage SoR + AI/server node | Fedora 44 KDE | **Ansible control**, **cloudflared tunnel** (`nextcloud.miket.io`), `/space` (18TB), `/time` export, Nextcloud, vLLM, LiteLLM, Prometheus/Grafana |
 | **armitage** | Workstation + Ollama | Fedora KDE | Ollama (RTX 4070), NoMachine |
 | **flatline** | Workstation | Fedora KDE | Basic workstation (Lenovo Yoga, no dedicated GPU) |
-| **wintermute** | Windows workstation | Windows 11 | vLLM (RTX 4070 Super), NoMachine |
+| **wintermute** | Windows workstation | Windows 11 | NoMachine, gaming/dev (RTX 4070 Super; no local LLM or Podman since 2026-10) |
 | **atom** | Hacker/radio node | Fedora | SDR, Sway/i3 UI, occasionally on |
 | **count-zero** | macOS client | macOS | Autofs mounts, OS cloud ingestion |
 

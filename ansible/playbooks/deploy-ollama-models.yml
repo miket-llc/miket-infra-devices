@@ -31,14 +31,6 @@
       register: armitage_test
       ignore_errors: true
 
-    - name: Test chat-deep (wintermute)
-      ansible.builtin.uri:
-        url: "http://wintermute.pangolin-vega.ts.net:11434/api/tags"
-        method: GET
-        timeout: 10
-      register: wintermute_test
-      ignore_errors: true
-
     - name: Test longcontext (count-zero)
       ansible.builtin.uri:
         url: "http://count-zero.pangolin-vega.ts.net:11434/api/tags"
@@ -53,7 +45,6 @@
           PHC AI Fabric Endpoint Status:
           ═══════════════════════════════════════════════════════════
           chat-fast (armitage):     {{ 'OK' if armitage_test.status == 200 else 'FAILED' }}
-          chat-deep (wintermute):   {{ 'OK' if wintermute_test.status == 200 else 'FAILED' }}
           longcontext (count-zero): {{ 'OK' if countzero_test.status == 200 else 'FAILED' }}
           ═══════════════════════════════════════════════════════════
           

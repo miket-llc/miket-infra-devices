@@ -20,11 +20,11 @@ This document is the canonical architecture for PHC vNext. It anchors identity o
 - **Storage:** Motoko exports `/flux`, `/space`, `/time` via SMB. Device mounts follow `FILESYSTEM_ARCHITECTURE.md`.
 - **Compute:**
   - **Core host:** `motoko` (Fedora) runs containers (LiteLLM, Nextcloud), storage exports, and Ansible control.
-  - **Edge GPUs:** `armitage`, `wintermute` run vLLM workloads and workstation UX.
+  - **Edge GPUs:** `armitage` runs Ollama workloads and workstation UX; `wintermute` is a Windows GPU workstation with no local inference (retired 2026-10).
   - **Clients:** macOS devices (count-zero, managed MBP) consume storage and remote services; all devices report health to `/space/devices`.
 
 ## 3) Platform services
-- **AI Fabric:** LiteLLM on motoko proxies to local vLLM backends (armitage, wintermute) and cloud fallbacks. Model artifacts and configs live under `/space`.
+- **AI Fabric:** LiteLLM on akira proxies to local backends (akira vLLM, armitage Ollama) and cloud fallbacks. Model artifacts and configs live under `/space`.
 - **Storage services:** `space-mirror` to B2, restic backups from `/space`, and health manifests under `/space/devices`. Share definitions live in Ansible roles.
 - **Nextcloud:** Single deployment on motoko with external storage to `/space`; ingress only through Cloudflare Tunnel + Access + Entra SSO. See component doc.
 - **Remote access:** Tailscale SSH for admin access; NoMachine for desktop UX. RDP/VNC references are retired unless explicitly noted in runbooks.

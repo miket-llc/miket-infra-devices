@@ -14,6 +14,18 @@ The following Docker-related scripts are deprecated and should NOT be used:
 - `Stop-Docker.ps1` - Docker is banned
 - `Debug-DockerNvidia.ps1` - Docker is banned
 
+## Podman / vLLM / Ollama Scripts - RETIRED 2026-10-13
+
+Podman Desktop, the Podman CLI, the `podman-machine-default` WSL distro, Ollama and all
+local model weights were removed from wintermute on 2026-10-13. The host no longer runs
+any container runtime or local inference; LLM access goes through the LiteLLM gateway on
+akira (`:4000`). These scripts are kept for reference only:
+
+- `Start-VLLM.ps1` - vLLM container manager (Docker-era)
+- `vllm.sh` - vLLM container manager for WSL2
+- `Stop-PodmanDesktop.ps1` - Podman Desktop process killer
+- `Install-NvidiaContainerToolkit.ps1` / `MANUAL_NVIDIA_INSTALL.md` - NVIDIA Container Toolkit in WSL2
+
 ## Why These Are Here
 
 These scripts are retained for historical reference only. Docker was removed from all

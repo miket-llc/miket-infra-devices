@@ -40,7 +40,7 @@ device_roles:
   - windows-workstation
   - gaming-mode
   - cuda-development
-  - podman-desktop
+  # podman-desktop removed 2026-10-13 (Podman + all local AI models retired from wintermute)
 
 # Remote desktop configuration
 # NoMachine is the standardized remote access protocol (RDP retired 2025-11-22)
@@ -53,8 +53,10 @@ nomachine_version: "9.2.18"
 nomachine_port: 4000
 
 # vLLM Configuration
+# RETIRED 2026-10-13: wintermute no longer runs any local LLM (Podman, vLLM, Ollama
+# and all model weights removed). Block kept for reference; enabled: false.
 vllm:
-  enabled: true
+  enabled: false
   model: "casperhansen/llama-3-8b-instruct-awq"
   served_model_name: "llama31-8b-wintermute"
   port: 8000
@@ -69,9 +71,8 @@ vllm:
   idle_threshold_minutes: 5
 
 # AI Fabric Role Assignment (aligns with miket-infra platform contract)
-# This node serves: chat-deep (reasoner with longer context)
-ai_node_roles:
-  - chat-deep
+# This node serves: nothing (chat-deep retired 2026-10-13; no local AI on wintermute)
+ai_node_roles: []
 
 # ========================================
 # Ollama Configuration (PHC AI Fabric)
@@ -79,13 +80,9 @@ ai_node_roles:
 # NOTE: Ollama must be manually installed by user
 # Install from: https://ollama.com/download/windows
 # Requires: NVIDIA Studio drivers (not Game Ready)
-ollama_enabled: true
-ollama_models:
-  - name: llama3:8b      # Base model to pull
-    context: 8192
-  - name: llama3-8k      # Custom model with explicit context
-    context: 8192
-    custom: true         # Created from llama3:8b with PARAMETER num_ctx 8192
+# RETIRED 2026-10-13: Ollama uninstalled and models (llama3:8b, llama3-8k) deleted.
+ollama_enabled: false
+ollama_models: []
 
 # Note: Windows hosts don't use become/sudo
 # If Wintermute were Linux, these settings would enable passwordless sudo via 1Password

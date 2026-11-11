@@ -31,7 +31,7 @@ This repo automates the **Personal Hybrid Cloud (PHC)** endpoint devices using A
 |--------|------|----|--------------|---------|
 | **akira** | Control node + Storage + AI/server node | Fedora 43 KDE | Ansible control, cloudflared tunnel, `/space` SoR (18TB WD Red), `/time` export, Nextcloud, vLLM, LiteLLM proxy, space-mirror | akira.pangolin-vega.ts.net |
 | **armitage** | Workstation + Ollama | Fedora KDE | Ollama (RTX 4070), NoMachine, KDE Plasma | armitage.pangolin-vega.ts.net |
-| **wintermute** | Windows workstation | Windows 11 | vLLM (RTX 4070 Super), NoMachine | wintermute.pangolin-vega.ts.net |
+| **wintermute** | Windows workstation | Windows 11 | NoMachine, gaming/dev (RTX 4070 Super; no local LLM or Podman since 2026-10) | wintermute.pangolin-vega.ts.net |
 | **atom** | Resilience node | Fedora 43 | Battery-backed SSH foothold, minimal services | atom.pangolin-vega.ts.net |
 | **flatline** | Workstation | Fedora KDE | Basic KDE workstation (Lenovo Yoga, no GPU) | flatline.pangolin-vega.ts.net |
 | **count-zero** | macOS client | macOS | Mounts via autofs, OS cloud ingestion | count-zero.pangolin-vega.ts.net |
@@ -189,7 +189,7 @@ make backup-configs           # Backup current configs before changes
 - **akira:** Runs `/space` SoR on external 18TB WD Red; Nextcloud, space-mirror, and vLLM
 - **akira:** Ansible control node (run playbooks here); `/space` SoR; LiteLLM proxy; vLLM; Nextcloud; `/time` Time Machine backups
 - **armitage:** Ollama workstation (not vLLM); KDE Plasma; small Windows partition offline (Dell support only)
-- **wintermute:** Windows GPU node; vLLM + NoMachine; drives X:/S:/T: for Flux/Space/Time
+- **wintermute:** Windows GPU workstation; NoMachine; drives X:/S:/T: for Flux/Space/Time; no local LLM or container runtime (Podman/Ollama retired 2026-10)
 - **atom:** Battery-backed resilience node; minimal services; proof-of-life + SSH foothold during power failures
 
 ### Where to Find Things
