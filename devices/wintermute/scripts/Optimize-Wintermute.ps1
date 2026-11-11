@@ -98,7 +98,9 @@ $bloat = 'Microsoft.BingNews', 'Microsoft.BingSearch', 'Microsoft.BingWeather', 
          'AmazonVideo.PrimeVideo', 'AppleInc.AppleTVWin', 'Microsoft.WindowsSoundRecorder', 'Microsoft.WindowsAlarms',
          'Microsoft.MicrosoftStickyNotes', 'Microsoft.Todos', 'MicrosoftTeams', 'Microsoft.YourPhone', 'Microsoft.SkypeApp',
          'Microsoft.MixedReality.Portal'
-$prov = Get-AppxProvisionedPackage -Online
+$prov = @()
+try { $prov = Get-AppxProvisionedPackage -Online -ErrorAction Stop }
+catch { Write-Warning "Get-AppxProvisionedPackage failed ($($_.Exception.Message.Trim())) - DISM refuses while a reboot is pending; deprovisioning skipped, re-run after reboot" }
 foreach ($n in $bloat) {
     $pk = Get-AppxPackage -AllUsers -Name $n -ErrorAction SilentlyContinue
     if ($pk) { $pk | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -AllUsers -ErrorAction SilentlyContinue }; Ok "removed: $n" }
@@ -134,7 +136,8 @@ swap=4GB
 autoMemoryReclaim=gradual
 sparseVhd=true
 "@
-if (-not (Test-Path $wslcfg) -or ((Get-Content $wslcfg -Raw) -ne $want)) { $want | Out-File $wslcfg -Encoding ascii; Ok 'written (16GB cap, gradual reclaim, sparse vhd)' } else { Skip 'already in place' }
+$norm = { param($s) ($s -replace "`r`n", "`n").Trim() }
+if (-not (Test-Path $wslcfg) -or ((& $norm (Get-Content $wslcfg -Raw)) -ne (& $norm $want))) { $want | Out-File $wslcfg -Encoding ascii; Ok 'written (16GB cap, gradual reclaim, sparse vhd)' } else { Skip 'already in place' }
 
 # ---------------------------------------------------------------- cache trim
 if (-not $SkipCleanup) {
@@ -156,8 +159,8 @@ if (-not $SkipCleanup) {
     $freed += Trim "$env:LOCALAPPDATA\Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\pip\cache" { $true }
     Ok ("freed {0:N2} GB" -f ($freed / 1GB))
     Step 'DISM component cleanup (WinSxS)'
-    Start-Process dism.exe -ArgumentList '/Online', '/Cleanup-Image', '/StartComponentCleanup' -Wait -WindowStyle Hidden
-    Ok 'done'
+    $d = Start-Process dism.exe -ArgumentList '/Online', '/Cleanup-Image', '/StartComponentCleanup' -Wait -WindowStyle Hidden -PassThru
+    if ($d.ExitCode -eq 0) { Ok 'done' } else { Write-Warning ("DISM exit {0} (0x{0:X8}) - 0x800F0806 means a reboot is pending; re-run afterwards" -f $d.ExitCode) }
 }
 
 Write-Host ''
