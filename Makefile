@@ -1,4 +1,4 @@
-.PHONY: help deploy-wintermute deploy-armitage rollback-wintermute rollback-armitage test-context test-burst test-nomachine test-nextcloud backup-configs health-check deploy-nomachine-servers deploy-nomachine-clients validate-nomachine rollback-nomachine deploy-nextcloud validate-nextcloud verify-tailscale deploy-ssh-config deploy-observability uninstall-netdata validate-observability deploy-basecamp validate-basecamp deploy-data-lifecycle validate-backups deploy-litellm validate-litellm deploy-ask-cli deploy-nodejs-nvm deploy-ai-tools update-ai-tools validate-ai-tools deploy-llm-client deploy-llm-client-canary validate-llm-client update-all update-all-check update-host verify-services setup-update-scheduling deploy-claude-agent validate-claude-agent deploy-openconnect-vpn validate-openconnect-vpn
+.PHONY: help deploy-wintermute deploy-armitage rollback-wintermute rollback-armitage test-context test-burst test-nomachine test-nextcloud backup-configs health-check deploy-nomachine-servers deploy-nomachine-clients validate-nomachine rollback-nomachine deploy-nextcloud validate-nextcloud verify-tailscale deploy-ssh-config deploy-observability uninstall-netdata validate-observability deploy-basecamp validate-basecamp deploy-data-lifecycle validate-backups deploy-litellm validate-litellm deploy-ask-cli deploy-nodejs-nvm deploy-ai-tools update-ai-tools validate-ai-tools deploy-llm-client deploy-llm-client-canary validate-llm-client update-all update-all-check update-host verify-services setup-update-scheduling deploy-claude-agent validate-claude-agent deploy-openconnect-vpn validate-openconnect-vpn deploy-windows-optimize deploy-windows-optimize-check
 
 # Configuration
 WINTERMUTE_HOST ?= wintermute.tailnet.local
@@ -41,6 +41,10 @@ help:
 	@echo "  deploy-nomachine-clients   - Deploy NoMachine clients (all platforms)"
 	@echo "  validate-nomachine         - Validate NoMachine deployment (test all servers)"
 	@echo "  rollback-nomachine         - Emergency rollback (re-enable RDP on Windows)"
+	@echo ""
+	@echo "Windows Performance Baseline:"
+	@echo "  deploy-windows-optimize       - Debloat/perf baseline on Windows workstations (HOST=armitage for one)"
+	@echo "  deploy-windows-optimize-check - Dry-run (--check --diff) of the above"
 	@echo ""
 	@echo "Nextcloud:"
 	@echo "  deploy-nextcloud           - Deploy Nextcloud stack on akira"
@@ -405,6 +409,20 @@ rollback-nomachine:
 	fi
 	@echo ""
 	@echo "✅ Rollback complete. RDP is re-enabled on Windows."
+
+# ========================================
+# Windows Performance Baseline
+# ========================================
+
+# Debloat/performance baseline for Windows workstations (windows_optimize role).
+# Re-run after Windows feature updates. HOST=armitage limits to one machine.
+deploy-windows-optimize:
+	@set -a && . /etc/ansible/windows-automation.env && set +a; \
+	cd ansible && ansible-playbook -i inventory/hosts.yml playbooks/optimize-windows.yml $(if $(HOST),--limit $(HOST))
+
+deploy-windows-optimize-check:
+	@set -a && . /etc/ansible/windows-automation.env && set +a; \
+	cd ansible && ansible-playbook -i inventory/hosts.yml playbooks/optimize-windows.yml --check --diff $(if $(HOST),--limit $(HOST))
 
 # ========================================
 # Nextcloud Deployment

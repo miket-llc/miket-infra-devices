@@ -107,4 +107,51 @@ llm_gateway_enabled: false
 node_exporter_enabled: false
 windows_exporter_enabled: true
 
+# =============================================================================
+# Performance baseline (windows_optimize role; first applied 2026-11-09)
+# =============================================================================
+# Keeps: NoMachine, Tailscale, sshd/WinRM, windows_exporter, OneDrive, NVIDIA/Intel/Realtek/Dolby
+# drivers, Razer, Phone Link (startup off), Steam/Epic (startup off).
+# One-off uninstalls: docs/troubleshooting/2026-11-09-armitage-performance-cleanup.md
+windows_optimize_appx_remove_extra:
+  - Microsoft.MicrosoftSolitaireCollection
+  - Microsoft.StartExperiencesApp
+  - Microsoft.OutlookForWindows
+  - MSTeams
+  - Microsoft.Copilot
+  - Dell.SupportAssistPCAnalytics
+windows_optimize_registry_extra:
+  # Background recording off (Game Bar stays usable); Game Mode on
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR', name: AppCaptureEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR', name: HistoricalCaptureEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\System\GameConfigStore', name: GameDVR_Enabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\GameBar', name: AutoGameModeEnabled, data: 1, type: dword }
+  # Hardware-accelerated GPU scheduling (needed for DLSS Frame Generation)
+  - { path: 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', name: HwSchMode, data: 2, type: dword, reboot: true }
+  # Flip model for windowed/borderless games + VRR for games that don't request it
+  - { path: 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences', name: DirectXUserGlobalSettings, data: 'SwapEffectUpgradeEnable=1;VRROptimizeEnable=1;', type: string }
+  # Memory Integrity (HVCI) off: ~5-10% FPS back at the cost of kernel code-integrity
+  # protection (owner's call, 2026-11-09)
+  - { path: 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', name: Enabled, data: 0, type: dword, reboot: true }
+windows_optimize_run_disable:
+  - Steam
+  - EpicGamesLauncher
+  - MicrosoftEdgeAutoLaunch_*
+windows_optimize_packaged_startup_disable:
+  - 'Microsoft.YourPhone_8wekyb3d8bbwe\YourPhone.Start'
+  - 'MicrosoftWindows.CrossDevice_cw5n1h2txyewy\CrossDevice.Start'
+  - 'RivetNetworks.KillerControlCenter_rh07ty8m5nkag\KillerControlCenterTask'
+  - 'AppUp.IntelArcSoftware_8j3eq9eme6ctt\IntelGraphicsSoftwareStartup'
+windows_optimize_services_disabled_extra:
+  - Killer Analytics Service
+  - dptftcs
+# AC already uses the Best Performance overlay; DC stays Balanced for battery life.
+# PCIe link-state power saving off on AC cuts dGPU/NVMe wake latency.
+windows_optimize_pcie_aspm_ac_off: true
+# Skip real-time scanning of the dev tree and game libraries (owner's call, 2026-11-09)
+windows_optimize_defender_exclusions:
+  - 'C:\Users\mdt\dev'
+  - 'C:\Program Files (x86)\Steam\steamapps'
+  - 'C:\Program Files\Epic Games'
+
 # Windows hosts don't use become/sudo; management is WinRM (see inventory).

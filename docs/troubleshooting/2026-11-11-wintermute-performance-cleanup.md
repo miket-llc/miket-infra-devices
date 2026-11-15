@@ -4,7 +4,7 @@
 **Device:** wintermute (Windows 11 Pro 26300, i9-10900K, RTX 4070 Super, 64 GB)
 **Trigger:** Same exercise as armitage (strip what the box no longer needs, fix regressions, document the baseline).
 **Status:** ✅ Applied — reboot pending for the Hyper-V/Containers feature removal
-**Repeatable form:** `devices/wintermute/scripts/Optimize-Wintermute.ps1` (idempotent, run as admin after feature updates)
+**Repeatable form:** `windows_optimize` Ansible role, settings in `ansible/host_vars/wintermute.yml` (`make deploy-windows-optimize HOST=wintermute`; re-run after feature updates). Replaced `Optimize-Wintermute.ps1` on 2026-11-14.
 
 ## Executive Summary
 
@@ -182,7 +182,7 @@ ansible -i ansible/inventory/hosts.yml wintermute -m win_ping
 ## Notes / follow-ups
 
 - The `docker_prevention` Ansible role exists but is Linux-oriented; it did not catch the Windows
-  reinstall. Candidate follow-up: a Windows task in that role (or in `Optimize-Wintermute.ps1`,
+  reinstall. Candidate follow-up: a Windows task in that role (or in the `windows_optimize` role,
   which now removes the Docker Run entry on every run) that fails if `C:\Program Files\Docker`
   reappears.
 - `Set-WorkstationMode.ps1 -Mode Development` still references `com.docker.service` and vLLM;
