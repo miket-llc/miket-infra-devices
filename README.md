@@ -26,8 +26,8 @@ Endpoint automation and UX for the MikeT PHC devices, aligned to the platform de
 
 ## Device inventory (summary)
 - **akira (control / storage / server):** Ansible control node + `/space` SoR + AI/server node. Hosts LiteLLM, Nextcloud, vLLM, and PHC storage export; ingress via Cloudflare Tunnel + Access. Fedora 43 KDE Plasma with AMD Strix Point GPU. Remote UX via NoMachine.
-- **armitage (Windows 11 Pro / GPU / Ollama):** Alienware gaming laptop with RTX 4070, back on Windows since 2026-11 (ran Fedora KDE 2025-12 to 2026-11). No local LLM runtime; consumes the LiteLLM gateway on akira. Managed over WinRM like wintermute. Remote UX via NoMachine.
-- **wintermute (Windows / GPU):** Windows workstation with vLLM, mapped Flux/Space/Time drives (X:/S:/T:), remote UX via NoMachine/WinRM.
+- **armitage (Windows 11 Pro / GPU):** Alienware gaming laptop with RTX 4070, back on Windows since 2026-11 (ran Fedora KDE 2025-12 to 2026-11). No local LLM runtime; consumes the LiteLLM gateway on akira. Managed over WinRM like wintermute. Remote UX via NoMachine.
+- **wintermute (Windows / GPU):** Windows gaming/dev workstation (no local LLM or Podman since 2026-10), mapped Flux/Space/Time drives (X:/S:/T:), remote UX via NoMachine/WinRM.
 - **atom (resilience node):** Battery-backed Fedora node; minimal services, SSH foothold during power failures.
 - **flatline (Fedora KDE):** Basic KDE workstation (Lenovo Yoga, no dedicated GPU).
 - **count-zero & managed macOS:** Flux/Space/Time mounts at `~/{flux,space,time}` backed by `/~/.mkt`, OS cloud ingestion into `/space/devices/...`.
