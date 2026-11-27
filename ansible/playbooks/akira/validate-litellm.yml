@@ -14,7 +14,8 @@
   vars:
     litellm_port: 4000
     vllm_port: 8000
-    litellm_default_model: "akira/qwen2.5-7b"
+    litellm_default_model: "default"
+    litellm_env_path: /flux/apps/litellm/.env
 
   tasks:
     - name: Display validation header
@@ -67,7 +68,7 @@
 
     - name: Report vLLM backend status
       ansible.builtin.debug:
-        msg: "vLLM backend (port {{ vllm_port }}): {{ 'HEALTHY' if vllm_health.status == 200 else 'UNHEALTHY - ' ~ (vllm_health.msg | default('unknown')) }}"
+        msg: "vLLM backend (port {{ vllm_port }}): {{ 'HEALTHY' if vllm_health.status | default(0) == 200 else 'UNHEALTHY - ' ~ (vllm_health.msg | default('unknown')) }}"
       tags: [backend, vllm]
 
     - name: Get vLLM models
@@ -77,7 +78,7 @@
         timeout: 10
       register: vllm_models
       ignore_errors: true
-      when: vllm_health.status == 200
+      when: vllm_health.status | default(0) == 200
       tags: [backend, vllm]
 
     - name: Report vLLM available models
@@ -91,9 +92,10 @@
     # ========================================
     # LiteLLM Health Checks
     # ========================================
+    # /health/liveliness is unauthenticated; /v1/* needs the master key
     - name: Check LiteLLM health endpoint
       ansible.builtin.uri:
-        url: "http://127.0.0.1:{{ litellm_port }}/health"
+        url: "http://127.0.0.1:{{ litellm_port }}/health/liveliness"
         method: GET
         timeout: 10
       register: litellm_health
@@ -102,17 +104,34 @@
 
     - name: Report LiteLLM health status
       ansible.builtin.debug:
-        msg: "LiteLLM health: {{ 'HEALTHY' if litellm_health.status == 200 else 'UNHEALTHY - ' ~ (litellm_health.msg | default('unknown')) }}"
+        msg: "LiteLLM health: {{ 'HEALTHY' if litellm_health.status | default(0) == 200 else 'UNHEALTHY - ' ~ (litellm_health.msg | default('unknown')) }}"
       tags: [litellm, health]
+
+    - name: Read LiteLLM master key
+      ansible.builtin.shell: >-
+        sed -n 's/^LITELLM_MASTER_KEY=//p' {{ litellm_env_path }} | tr -d "\"'"
+      register: litellm_master_key
+      changed_when: false
+      failed_when: false
+      check_mode: false  # read-only
+      no_log: true
+      tags: [litellm, models, e2e]
+
+    - name: Build LiteLLM auth header
+      ansible.builtin.set_fact:
+        litellm_auth_headers: "{{ {'Authorization': 'Bearer ' ~ litellm_master_key.stdout} if litellm_master_key.stdout | default('') else {} }}"
+      no_log: true
+      tags: [litellm, models, e2e]
 
     - name: Get LiteLLM models
       ansible.builtin.uri:
         url: "http://127.0.0.1:{{ litellm_port }}/v1/models"
         method: GET
+        headers: "{{ litellm_auth_headers }}"
         timeout: 10
       register: litellm_models
       ignore_errors: true
-      when: litellm_health.status == 200
+      when: litellm_health.status | default(0) == 200
       tags: [litellm, models]
 
     - name: Report LiteLLM available models
@@ -136,21 +155,19 @@
           messages:
             - role: user
               content: "Respond with exactly: LITELLM_OK"
-          max_tokens: 10
           temperature: 0
-        headers:
-          Content-Type: "application/json"
-        timeout: 60
+        headers: "{{ {'Content-Type': 'application/json'} | combine(litellm_auth_headers) }}"
+        timeout: 300  # reasoning model on an iGPU
       register: completion_test
       ignore_errors: true
-      when: litellm_health.status == 200
+      when: litellm_health.status | default(0) == 200
       tags: [litellm, e2e]
 
     - name: Report completion test result
       ansible.builtin.debug:
         msg: |
           E2E Test Result:
-            Status: {{ 'PASSED' if completion_test.status == 200 else 'FAILED' }}
+            Status: {{ 'PASSED' if completion_test.status | default(0) == 200 else 'FAILED' }}
             Response: {{ completion_test.json.choices[0].message.content | default('No response') }}
       when: completion_test is defined
       tags: [litellm, e2e]
@@ -186,8 +203,8 @@
           - "VALIDATION SUMMARY"
           - "═══════════════════════════════════════════════════════════"
           - ""
-          - "vLLM Backend:    {{ 'OK' if vllm_health.status == 200 else 'FAILED' }}"
-          - "LiteLLM Proxy:   {{ 'OK' if litellm_health.status == 200 else 'FAILED' }}"
+          - "vLLM Backend:    {{ 'OK' if vllm_health.status | default(0) == 200 else 'FAILED' }}"
+          - "LiteLLM Proxy:   {{ 'OK' if litellm_health.status | default(0) == 200 else 'FAILED' }}"
           - "E2E Completion:  {{ 'OK' if completion_test.status | default(0) == 200 else 'FAILED' }}"
           - ""
           - "Endpoint: http://akira.pangolin-vega.ts.net:{{ litellm_port }}/v1"

@@ -276,7 +276,10 @@ restrict_to_tailscale: true
 # =============================================================================
 # LiteLLM Image Pin
 # =============================================================================
-# The litellm_proxy role's default is main-v1.55.4, which has a background
+# The role default now matches this pin. NOTE: playbooks under
+# playbooks/<subdir>/ do not load ansible/host_vars (Ansible only reads
+# host_vars next to the inventory or the playbook), so the role default is
+# what actually applies. Older role default main-v1.55.4 had a background
 # health-check bug: the router sends real /v1/chat/completions probes to
 # backends every ~30s regardless of background_health_checks=false, spiking
 # akira's integrated Radeon 890M to 80-97% util and cycling the fans. v1.82.3

@@ -1,6 +1,6 @@
 # {{ ansible_managed }}
 # LiteLLM Proxy Configuration
-# Routes requests to vLLM backends on the tailnet
+# Routes requests to the local llama.cpp backend (llama-server.service)
 # See: docs/runbooks/LITELLM_PROXY.md
 
 model_list:
@@ -13,7 +13,7 @@ model_list:
     litellm_params:
       model: openai/{{ model.id }}
       api_base: "http://{{ backend.host }}:{{ backend.port }}/v1"
-      api_key: "not-needed"  # vLLM doesn't require API key
+      api_key: "not-needed"  # local backend doesn't require API key
 {% if model.max_model_len is defined %}
     model_info:
       mode: chat
@@ -54,16 +54,16 @@ model_list:
   # ============================================================================
   # UPSTREAM FALLBACK PROVIDERS (Optional)
   # ============================================================================
-  - model_name: openai/strong
+  - model_name: openai/{{ openai_strong_model }}
     litellm_params:
-      model: "{{ openai_strong_model }}"
+      model: openai/{{ openai_strong_model }}
       api_key: "os.environ/OPENAI_API_KEY"
     model_info:
       mode: chat
 
-  - model_name: openai/cheap
+  - model_name: openai/{{ openai_cheap_model }}
     litellm_params:
-      model: "{{ openai_cheap_model }}"
+      model: openai/{{ openai_cheap_model }}
       api_key: "os.environ/OPENAI_API_KEY"
     model_info:
       mode: chat
@@ -72,14 +72,30 @@ model_list:
 # ============================================================================
 # LITELLM SETTINGS
 # ============================================================================
+litellm_settings:
+  drop_params: true  # clients (Hermes) send reasoning_effort etc.; drop what the backend lacks
+
 general_settings:
   database_url: null  # Stateless operation - no database
-  # master_key disabled - tailnet provides access control
+  # Auth: LITELLM_MASTER_KEY from .env (secrets-map.yml: litellm); no DB, so no virtual keys
 
 # Router settings for graceful fallback
 router_settings:
   routing_strategy: "simple-shuffle"  # Round-robin between healthy backends
   num_retries: 2
-  timeout: 120
+  timeout: {{ litellm_router_timeout | default(120) }}
   retry_after: 5
   allowed_fails: 3  # Mark backend unhealthy after 3 consecutive failures
+{% if litellm_openai_fallback_enabled | default(false) %}
+  # Local backend down/overloaded or prompt too long -> frontier
+  fallbacks:
+{% for backend in vllm_backends %}
+{% for model in backend.models %}
+    - {"{{ model.alias }}": ["openai/{{ openai_strong_model }}"]}
+{% endfor %}
+{% endfor %}
+    - {"default": ["openai/{{ openai_strong_model }}"]}
+  context_window_fallbacks:
+    - {"{{ vllm_backends[0].models[0].alias }}": ["openai/{{ openai_strong_model }}"]}
+    - {"default": ["openai/{{ openai_strong_model }}"]}
+{% endif %}

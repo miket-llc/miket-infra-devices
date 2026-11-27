@@ -16,7 +16,7 @@ litellm_compose_path: "{{ litellm_workdir }}/docker-compose.yml"
 # Service configuration
 litellm_service_name: "litellm"
 litellm_port: 4000  # Port 4000 for LiteLLM (8000 reserved for vLLM backends)
-litellm_image: "ghcr.io/berriai/litellm:main-v1.55.4"
+litellm_image: "ghcr.io/berriai/litellm:main-v1.82.3"
 
 # Network binding - tailnet only by default for security
 litellm_bind_host: "127.0.0.1"  # Override with tailnet IP or 0.0.0.0 if needed
@@ -34,20 +34,37 @@ litellm_require_secrets: true
 # Backend type: 'vllm' or 'ollama'
 litellm_backend_type: "vllm"
 
-# vLLM backend configuration (default: local vLLM on same host)
+# OpenAI-compatible backend configuration (default: llama-server on same host,
+# see roles/ai_node_rocm). Each slot gets ctx / parallel tokens.
 vllm_backends:
   - name: "local"
     host: "127.0.0.1"
     port: 8000
     models:
-      - id: "qwen2.5-7b"
+      - id: "qwen3.6-35b-a3b"
+        alias: "akira/qwen3.6-35b-a3b"
+        max_model_len: 65536
+        max_input_tokens: 57344
+        max_output_tokens: 8192
+        rpm_limit: 300
+        max_concurrent_requests: 2
+      # Legacy aliases kept for existing clients; served by the same model
+      - id: "qwen3.6-35b-a3b"
+        alias: "akira/qwen3-coder-next"
+        max_model_len: 65536
+        max_input_tokens: 57344
+        max_output_tokens: 8192
+      - id: "qwen3.6-35b-a3b"
         alias: "akira/qwen2.5-7b"
-        max_model_len: 32768
-        max_input_tokens: 30000
-        max_output_tokens: 2048
+        max_model_len: 65536
+        max_input_tokens: 57344
+        max_output_tokens: 8192
 
 # Default model alias (used when client doesn't specify)
-litellm_default_model: "{{ vllm_backends[0].models[0].alias | default('akira/qwen2.5-7b') }}"
+litellm_default_model: "{{ vllm_backends[0].models[0].alias | default('akira/qwen3-coder-next') }}"
+
+# Router timeout (seconds). Agent prompts are long and iGPU prefill is ~150 tok/s.
+litellm_router_timeout: 600
 
 # ========================================
 # Firewall Configuration
@@ -67,7 +84,9 @@ litellm_prometheus_enabled: false
 # ========================================
 # OpenAI Fallback (optional)
 # ========================================
-litellm_openai_fallback_enabled: false
-openai_strong_model: "gpt-4.1-mini"
-openai_cheap_model: "gpt-4o-mini"
+# Requires OPENAI_API_KEY (secrets-map.yml: litellm) and API credits.
+# Exposed as openai/<model>; local aliases fall back to the strong model.
+litellm_openai_fallback_enabled: true
+openai_strong_model: "gpt-5.5"
+openai_cheap_model: "gpt-5.4-mini"
 
