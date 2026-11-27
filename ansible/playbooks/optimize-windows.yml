@@ -1,0 +1,18 @@
+# Copyright (c) 2025 MikeT LLC. All rights reserved.
+
+---
+# Performance/debloat baseline for Windows workstations (windows_optimize role).
+# Re-run after Windows feature updates. Shared baseline in the role defaults;
+# per-host settings in host_vars (armitage: gaming tweaks; wintermute: WSL/Hyper-V).
+#
+# Usage (on akira, after sourcing /etc/ansible/windows-automation.env):
+#   ansible-playbook -i inventory/hosts.yml playbooks/optimize-windows.yml --limit armitage --check --diff
+#   ansible-playbook -i inventory/hosts.yml playbooks/optimize-windows.yml --limit armitage
+#   ansible-playbook -i inventory/hosts.yml playbooks/optimize-windows.yml --skip-tags cleanup
+
+- name: Apply Windows performance baseline
+  hosts: windows_workstations
+  gather_facts: true
+
+  roles:
+    - role: windows_optimize

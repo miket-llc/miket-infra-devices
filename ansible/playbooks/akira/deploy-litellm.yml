@@ -28,29 +28,13 @@
     litellm_env_path: /flux/apps/litellm/.env
     litellm_require_secrets: false  # Allow deployment without secrets for testing
 
-    # llama.cpp Backend Configuration (OpenAI-compatible)
-    vllm_backends:
-      - name: "akira-local"
-        host: "127.0.0.1"
-        port: 8000
-        models:
-          - id: "Qwen2.5-7B-Instruct-Q4_K_M.gguf"
-            alias: "akira/qwen2.5-7b"
-            max_model_len: 8192
-            max_input_tokens: 7000
-            max_output_tokens: 1024
-            rpm_limit: 30
-            max_concurrent_requests: 2
-
-    # Default model for clients that don't specify
-    litellm_default_model: "akira/qwen2.5-7b"
+    # Backends, model aliases and the OpenAI fallback come from the role
+    # defaults (roles/litellm_proxy/defaults/main.yml), which track the
+    # llama-server unit in roles/ai_node_rocm.
 
     # Firewall: Allow tailnet only
     litellm_firewall_enabled: true
     litellm_firewall_source: "100.64.0.0/10"
-
-    # OpenAI fallback disabled by default
-    litellm_openai_fallback_enabled: false
 
   pre_tasks:
     - name: Verify vLLM backend is running
@@ -89,10 +73,8 @@
           messages:
             - role: user
               content: "Say 'LiteLLM is working' in exactly 4 words"
-          max_tokens: 20
-        headers:
-          Content-Type: "application/json"
-        timeout: 30
+        headers: "{{ {'Content-Type': 'application/json'} | combine(litellm_auth_headers | default({})) }}"
+        timeout: 300
       register: test_completion
       ignore_errors: true
       when: not (vllm_health.failed | default(false))

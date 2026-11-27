@@ -1,0 +1,11 @@
+# Copyright (c) 2025 MikeT LLC. All rights reserved.
+
+---
+# Ansible role: windows_optimize
+# Performance/debloat baseline for Windows workstations (replaces the per-device
+# Optimize-<host>.ps1 scripts). Windows only.
+
+- name: Include OS-specific tasks
+  ansible.builtin.include_tasks: "{{ ansible_os_family | lower }}.yml"
+  when: ansible_os_family == 'Windows'
+  tags: [always]  # so --tags appx / cleanup / ... reach the tasks inside

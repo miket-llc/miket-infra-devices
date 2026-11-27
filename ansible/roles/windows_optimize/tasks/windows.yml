@@ -1,0 +1,142 @@
+# Copyright (c) 2025 MikeT LLC. All rights reserved.
+
+---
+# The PowerShell steps live in files/*.ps1. Each declares SupportsShouldProcess so it also
+# runs under --check, where it only reports what it would change.
+
+- name: Remove and deprovision Store apps
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'appx.ps1') }}"
+    parameters:
+      Packages: "{{ windows_optimize_appx_remove + windows_optimize_appx_remove_extra }}"
+  register: windows_optimize_appx
+  tags: [appx]
+
+- name: Apply registry baseline
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: "{{ item.type | default('dword') }}"
+  loop: "{{ windows_optimize_registry + windows_optimize_registry_extra }}"
+  loop_control:
+    label: '{{ item.path }}\{{ item.name }} = {{ item.data }}'
+  register: windows_optimize_reg
+  tags: [registry]
+
+- name: Remove or disable startup entries
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'startup.ps1') }}"
+    parameters:
+      RunRemove: "{{ windows_optimize_run_remove }}"
+      RunRemoveMachine: "{{ windows_optimize_run_remove_machine }}"
+      RunDisable: "{{ windows_optimize_run_disable }}"
+      StartupFolderRemove: "{{ windows_optimize_startup_folder_remove }}"
+      PackagedStartupDisable: "{{ windows_optimize_packaged_startup_disable }}"
+      UserHome: "{{ automation_user_home }}"
+  register: windows_optimize_startup
+  tags: [startup]
+
+- name: Disable or remove scheduled tasks
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'scheduled_tasks.ps1') }}"
+    parameters:
+      Disable: "{{ windows_optimize_tasks_disable + windows_optimize_tasks_disable_extra }}"
+      DisableFolders: "{{ windows_optimize_task_folders_disable }}"
+      Remove: "{{ windows_optimize_tasks_remove }}"
+  register: windows_optimize_tasks
+  tags: [tasks]
+
+- name: Disable or demote services
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'services.ps1') }}"
+    parameters:
+      Disabled: "{{ windows_optimize_services_disabled + windows_optimize_services_disabled_extra }}"
+      Manual: "{{ windows_optimize_services_manual }}"
+  register: windows_optimize_services
+  tags: [services]
+
+- name: Disable Windows optional features
+  ansible.windows.win_optional_feature:
+    name: "{{ windows_optimize_features_disabled }}"
+    state: absent
+  register: windows_optimize_features
+  when: windows_optimize_features_disabled | length > 0
+  tags: [features]
+
+- name: Check features that must stay enabled
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param([string[]]$Names)
+      $Ansible.Changed = $false
+      foreach ($f in $Names) {
+          $st = (Get-WindowsOptionalFeature -Online -FeatureName $f -ErrorAction SilentlyContinue).State
+          if ($st -ne 'Enabled') { Write-Warning "$f is $st - expected Enabled" }
+      }
+    parameters:
+      Names: "{{ windows_optimize_features_expected }}"
+  when: windows_optimize_features_expected | length > 0
+  tags: [features]
+
+- name: Apply power settings
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'power.ps1') }}"
+    parameters:
+      HibernationOff: "{{ windows_optimize_hibernation_off | bool }}"
+      PcieAspmAcOff: "{{ windows_optimize_pcie_aspm_ac_off | bool }}"
+  register: windows_optimize_power
+  when: windows_optimize_hibernation_off | bool or windows_optimize_pcie_aspm_ac_off | bool
+  tags: [power]
+
+- name: Add Defender real-time scan exclusions
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'defender.ps1') }}"
+    parameters:
+      ExclusionPaths: "{{ windows_optimize_defender_exclusions }}"
+  register: windows_optimize_defender
+  when: windows_optimize_defender_exclusions | length > 0
+  tags: [defender]
+
+- name: Write ~/.wslconfig
+  ansible.windows.win_copy:
+    content: "{{ windows_optimize_wslconfig }}"
+    dest: "{{ automation_user_home }}\\.wslconfig"
+  when: windows_optimize_wslconfig | length > 0
+  tags: [wsl]
+
+- name: Trim temp and cache directories
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'cleanup.ps1') }}"
+    parameters:
+      Paths: "{{ windows_optimize_cleanup_paths + windows_optimize_cleanup_paths_extra }}"
+      Keep: "{{ windows_optimize_cleanup_keep }}"
+      ComponentCleanup: "{{ windows_optimize_component_cleanup | bool }}"
+  register: windows_optimize_cleanup_result
+  when: windows_optimize_cleanup | bool
+  tags: [cleanup]
+
+- name: Summarize changes
+  ansible.builtin.debug:
+    msg: "{{ (windows_optimize_appx.result.changes | default([]))
+             + (windows_optimize_startup.result.changes | default([]))
+             + (windows_optimize_tasks.result.changes | default([]))
+             + (windows_optimize_services.result.changes | default([]))
+             + (windows_optimize_power.result.changes | default([]))
+             + (windows_optimize_defender.result.changes | default([]))
+             + (windows_optimize_cleanup_result.result.changes | default([])) }}"
+  tags: [always]
+
+- name: Reboot needed
+  ansible.builtin.debug:
+    msg: >-
+      Reboot {{ inventory_hostname }} to finish:
+      {{ (['optional feature removal'] if windows_optimize_features.reboot_required | default(false) else [])
+         + (windows_optimize_reg.results | default([]) | selectattr('changed')
+            | map(attribute='item') | selectattr('reboot', 'defined') | selectattr('reboot')
+            | map(attribute='name') | list) }}
+  when: >-
+    windows_optimize_features.reboot_required | default(false)
+    or (windows_optimize_reg.results | default([]) | selectattr('changed') | map(attribute='item')
+        | selectattr('reboot', 'defined') | selectattr('reboot') | list | length > 0)
+  tags: [always]

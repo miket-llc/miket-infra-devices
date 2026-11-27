@@ -96,3 +96,82 @@ ollama_models: []
 # Windows monitoring via Prometheus is a future enhancement
 # Currently no node_exporter equivalent for Windows in this setup
 node_exporter_enabled: false  # Not applicable to Windows
+
+# ========================================
+# Performance baseline (windows_optimize role; first applied 2026-11-11)
+# ========================================
+# Findings and one-off uninstalls: docs/troubleshooting/2026-11-11-wintermute-performance-cleanup.md
+# GameDVR / Game Bar and HAGS are left alone here: the owner records with Game Bar.
+windows_optimize_appx_remove_extra:
+  - Microsoft.WindowsMaps
+  - Microsoft.People
+  - Microsoft.M365Companions
+  - Microsoft.Edge.GameAssist
+  - AmazonVideo.PrimeVideo
+  - AppleInc.AppleTVWin
+  - Microsoft.WindowsSoundRecorder
+  - Microsoft.WindowsAlarms
+  - Microsoft.MicrosoftStickyNotes
+  - MicrosoftTeams
+  - Microsoft.YourPhone
+  - Microsoft.SkypeApp
+  - Microsoft.MixedReality.Portal
+# Dead startup entries (no container runtime / local LLM since 2026-10)
+windows_optimize_run_remove:
+  - Docker Desktop
+  - io.podman_desktop.PodmanDesktop
+  - EpicGamesLauncher
+  - Opera Browser Assistant
+  - Ollama
+  - MicrosoftEdgeAutoLaunch_*
+windows_optimize_run_remove_machine:
+  - Adobe CCXProcess
+  - Adobe Creative Cloud
+windows_optimize_startup_folder_remove:
+  - Send to OneNote.lnk
+windows_optimize_tasks_disable_extra:
+  - NahimicSvc32Run
+  - NahimicSvc64Run
+windows_optimize_tasks_remove:
+  - '^Wintermute Auto Mode Switcher$'  # vLLM-era auto switcher, retired 2026-10-13
+  - '^Opera'
+# Nahimic is a known stutter source; GameDAC / Razer Nommo are the audio path
+windows_optimize_services_disabled_extra:
+  - NahimicService
+# Vendor helpers that their parent app (Synapse, AWCC, Maxon) starts on demand anyway.
+# Keep: Tailscale, nxservice, sshd, Netdata, windows_exporter, GamingServices, NVIDIA, WSLService
+windows_optimize_services_manual:
+  - Razer Chroma SDK Server
+  - Razer Chroma SDK Service
+  - Razer Chroma Stream Server
+  - Razer Game Manager Service 3
+  - Red Giant Service
+  - HapticService
+  - DellTechHub
+  - DellClientManagementService
+# Hyper-V + Containers came in with Docker Desktop; WSL2 needs VirtualMachinePlatform only
+windows_optimize_features_disabled:
+  - Microsoft-Hyper-V-All
+  - Containers
+windows_optimize_features_expected:
+  - VirtualMachinePlatform
+  - Microsoft-Windows-Subsystem-Linux
+windows_optimize_hibernation_off: true
+# Without a cap WSL2 can take half the RAM and never hand it back
+windows_optimize_wslconfig: |
+  [wsl2]
+  memory=16GB
+  processors=8
+  swap=4GB
+
+  [experimental]
+  autoMemoryReclaim=gradual
+  sparseVhd=true
+windows_optimize_temp_age_days: 1
+windows_optimize_cleanup_paths_extra:
+  - { path: 'C:\Users\mdt\AppData\Local\CrashDumps', age_days: 0 }
+  - { path: 'C:\Users\mdt\AppData\Local\npm-cache\_cacache', age_days: 0 }
+  - { path: 'C:\Users\mdt\AppData\Local\NVIDIA\DXCache', age_days: 90, files_only: true }
+  - { path: 'C:\ProgramData\NVIDIA Corporation\NVIDIA app\UpdateFramework', age_days: 0 }
+  - { path: 'C:\Users\mdt\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\pip\cache', age_days: 0 }
+windows_optimize_component_cleanup: true

@@ -1,0 +1,108 @@
+# Copyright (c) 2025 MikeT LLC. All rights reserved.
+
+---
+# windows_optimize: idempotent performance/debloat baseline for Windows workstations.
+# Re-run after Windows feature updates, which re-enable services, re-add startup entries
+# and re-provision Store apps. One-off work (Win32 uninstalls, driver updates) is NOT here;
+# it lives in the per-device troubleshooting docs.
+#
+# Every list has a shared baseline plus an `_extra` list for host_vars. HKCU settings land
+# in the WinRM user's hive, which is automation_user (mdt) on every Windows workstation.
+
+# ---------------------------------------------------------------- Store apps
+# Removed for all users and deprovisioned (otherwise a feature update brings them back)
+windows_optimize_appx_remove:
+  - Microsoft.BingNews
+  - Microsoft.BingSearch
+  - Microsoft.BingWeather
+  - Microsoft.GetHelp
+  - Microsoft.WindowsFeedbackHub
+  - Microsoft.Windows.DevHome
+  - Microsoft.PowerAutomateDesktop
+  - Microsoft.MicrosoftOfficeHub
+  - Microsoft.Todos
+  - Clipchamp.Clipchamp
+windows_optimize_appx_remove_extra: []
+
+# ---------------------------------------------------------------- registry
+# {path, name, data, type, reboot?}; `reboot: true` marks values that only apply after a restart
+windows_optimize_registry:
+  # Telemetry at Required (1 = lowest level Pro honours), no consumer features / P2P update sharing
+  - { path: 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection', name: AllowTelemetry, data: 1, type: dword }
+  - { path: 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent', name: DisableWindowsConsumerFeatures, data: 1, type: dword }
+  - { path: 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization', name: DODownloadMode, data: 0, type: dword }
+  # Edge: no startup boost / background running
+  - { path: 'HKLM:\SOFTWARE\Policies\Microsoft\Edge', name: StartupBoostEnabled, data: 0, type: dword }
+  - { path: 'HKLM:\SOFTWARE\Policies\Microsoft\Edge', name: BackgroundModeEnabled, data: 0, type: dword }
+  # Fast Startup off: a real cold boot reinitializes GPU and firmware every time
+  - { path: 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power', name: HiberbootEnabled, data: 0, type: dword }
+  # Tips, suggestions, ads, silent app installs, tailored experiences (HKCU of mdt)
+  - { path: 'HKCU:\Software\Policies\Microsoft\Windows\Explorer', name: DisableSearchBoxSuggestions, data: 1, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo', name: Enabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy', name: TailoredExperiencesWithDiagnosticDataEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: Start_IrisRecommendations, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement', name: ScoobeSystemSettingEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SilentInstalledAppsEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SystemPaneSuggestionsEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SoftLandingEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: RotatingLockScreenOverlayEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: PreInstalledAppsEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: OemPreInstalledAppsEnabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-310093Enabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-338388Enabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-338389Enabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-338393Enabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-353694Enabled, data: 0, type: dword }
+  - { path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-353696Enabled, data: 0, type: dword }
+  # Widgets are not here: the Dsh policy key and TaskbarDa are ACL-locked (UCPD) on 24H2+
+windows_optimize_registry_extra: []
+
+# ---------------------------------------------------------------- startup
+windows_optimize_run_remove: []          # HKCU Run value names to delete (wildcards ok)
+windows_optimize_run_remove_machine: []  # HKLM + HKLM WOW6432Node Run value names to delete
+windows_optimize_run_disable: []         # HKCU Run names to keep installed but switch off (StartupApproved)
+windows_optimize_startup_folder_remove: []   # .lnk names in the user's Startup folder
+windows_optimize_packaged_startup_disable: []  # '<PackageFamilyName>\<TaskId>' Store-app startup tasks
+
+# ---------------------------------------------------------------- scheduled tasks
+windows_optimize_tasks_disable:
+  - '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser'
+  - '\Microsoft\Windows\Application Experience\ProgramDataUpdater'
+  - '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator'
+  - '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip'
+windows_optimize_tasks_disable_extra: []
+windows_optimize_task_folders_disable:   # every task under these folders
+  - '\SoftLanding\'
+windows_optimize_tasks_remove: []        # task names to unregister (regex)
+
+# ---------------------------------------------------------------- services
+windows_optimize_services_disabled:
+  - DiagTrack
+  - dmwappushservice
+windows_optimize_services_disabled_extra: []
+windows_optimize_services_manual: []     # Automatic -> Manual (parent app starts them on demand)
+
+# ---------------------------------------------------------------- windows features
+windows_optimize_features_disabled: []
+windows_optimize_features_expected: []   # warn (never change) if one of these is not enabled
+
+# ---------------------------------------------------------------- power
+windows_optimize_hibernation_off: false  # powercfg /h off (deletes hiberfil.sys)
+windows_optimize_pcie_aspm_ac_off: false # no PCIe link-state power saving on AC
+
+# ---------------------------------------------------------------- Defender
+windows_optimize_defender_exclusions: [] # real-time scan exclusions; skipped if the path is missing
+
+# ---------------------------------------------------------------- WSL
+windows_optimize_wslconfig: ""           # ~/.wslconfig content; empty leaves the file alone
+
+# ---------------------------------------------------------------- cleanup (tag: cleanup)
+windows_optimize_cleanup: true
+windows_optimize_temp_age_days: 7
+windows_optimize_cleanup_paths:
+  - { path: '{{ automation_user_home }}\AppData\Local\Temp', age_days: '{{ windows_optimize_temp_age_days }}' }
+  - { path: 'C:\Windows\Temp', age_days: '{{ windows_optimize_temp_age_days }}' }
+windows_optimize_cleanup_paths_extra: [] # {path, age_days (0 = everything), files_only?}
+windows_optimize_cleanup_keep:           # top-level names never deleted (live tool state)
+  - claude
+windows_optimize_component_cleanup: false  # DISM /StartComponentCleanup (slow; fails while a reboot is pending)

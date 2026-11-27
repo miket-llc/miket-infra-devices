@@ -237,21 +237,39 @@
     timeout: 60
   tags: [litellm, verify]
 
+# /health/liveliness is unauthenticated; /health and /v1/* need the master key
 - name: Verify LiteLLM health endpoint
   ansible.builtin.uri:
-    url: "http://127.0.0.1:{{ litellm_port }}/health"
+    url: "http://127.0.0.1:{{ litellm_port }}/health/liveliness"
     method: GET
     return_content: yes
   register: health_check
-  retries: 3
+  retries: 6
   delay: 5
   until: health_check.status == 200
+  tags: [litellm, verify]
+
+- name: Read LiteLLM master key for verification
+  ansible.builtin.shell: >-
+    sed -n 's/^LITELLM_MASTER_KEY=//p' {{ litellm_env_path }} | tr -d "\"'"
+  register: litellm_master_key
+  changed_when: false
+  failed_when: false
+  check_mode: false  # read-only
+  no_log: true
+  tags: [litellm, verify]
+
+- name: Build LiteLLM auth header
+  ansible.builtin.set_fact:
+    litellm_auth_headers: "{{ {'Authorization': 'Bearer ' ~ litellm_master_key.stdout} if litellm_master_key.stdout | default('') else {} }}"
+  no_log: true
   tags: [litellm, verify]
 
 - name: Verify LiteLLM models endpoint
   ansible.builtin.uri:
     url: "http://127.0.0.1:{{ litellm_port }}/v1/models"
     method: GET
+    headers: "{{ litellm_auth_headers }}"
     return_content: yes
   register: models_response
   tags: [litellm, verify]

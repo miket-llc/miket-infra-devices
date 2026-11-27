@@ -69,4 +69,4 @@ notes:
   - Connected to Tailnet for secure remote access
   - Gaming mode optimizations available via Windows Game Mode
   - "2026-10-13: Podman Desktop, Podman CLI, podman-machine WSL distro, Ollama and all model weights removed. No container runtime or local inference on this host. LLM access is via the LiteLLM gateway on akira (:4000) only."
-  - "2026-11-11: Performance cleanup baseline - see docs/troubleshooting/2026-11-11-wintermute-performance-cleanup.md; re-run scripts/Optimize-Wintermute.ps1 after Windows feature updates."
+  - "2026-11-11: Performance cleanup baseline - see docs/troubleshooting/2026-11-11-wintermute-performance-cleanup.md; re-run `make deploy-windows-optimize HOST=wintermute` (windows_optimize role) after Windows feature updates."

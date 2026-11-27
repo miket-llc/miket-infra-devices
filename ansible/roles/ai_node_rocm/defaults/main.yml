@@ -21,10 +21,18 @@ ai_venv_owner: mdt
 # PyTorch configuration
 pytorch_index_url: "https://download.pytorch.org/whl/nightly/rocm7.1"
 
-# AI inference
-ai_inference_engine: llama-cpp-python
-ai_model_storage: /mnt/flux/ai/models
-ai_api_port: 8080
+# AI inference (llama.cpp llama-server, fronted by LiteLLM on :4000)
+ai_inference_engine: llama-server
+ai_model_storage: /flux/ai/models
+ai_model_mount: flux.mount
+ai_api_host: 127.0.0.1  # LiteLLM is the only client; keep the backend off the network
+ai_api_port: 8000       # litellm_proxy vllm_backends[0].port
+llama_server_bin: /usr/local/bin/llama-server
+llama_server_model: Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf
+llama_server_alias: qwen3.6-35b-a3b  # model id LiteLLM sends upstream
+llama_server_ctx: 131072              # shared across slots
+llama_server_parallel: 2              # matches LiteLLM max_concurrent_requests
+llama_server_extra_args: "--jinja"    # chat template tool calling (needed by agents)
 
 # ROCm packages from Fedora repos
 rocm_packages:

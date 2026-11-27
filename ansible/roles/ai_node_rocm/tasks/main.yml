@@ -113,30 +113,34 @@
 - name: Create llama-server systemd service file
   ansible.builtin.copy:
     content: |
-      # Managed by Ansible - do not edit manually
-      # llama.cpp OpenAI-compatible API server
+      # Ansible managed
+      # llama.cpp OpenAI-compatible API server (ROCm/HIP)
+      # Backend for the LiteLLM proxy — see roles/litellm_proxy.
       [Unit]
-      Description=llama.cpp API Server (ROCm)
-      After=network.target
-      
+      Description=llama.cpp Server ({{ llama_server_model | regex_replace('\.gguf$', '') }})
+      Requires={{ ai_model_mount }}
+      After={{ ai_model_mount }} network-online.target
+      Wants=network-online.target
+
       [Service]
       Type=simple
       User={{ ai_venv_owner }}
-      Group={{ ai_venv_owner }}
       WorkingDirectory={{ ai_model_storage }}
-      Environment="PATH={{ ai_venv_path }}/bin:/usr/local/bin:/usr/bin"
       Environment="ROCM_PATH={{ rocm_path }}"
-      Environment="HIP_DEVICE_LIB_PATH={{ hip_device_lib_path }}"
-      # Model and port configured via override or environment file
-      # EnvironmentFile=-/flux/runtime/secrets/llama-server.env
-      ExecStart={{ ai_venv_path }}/bin/python -m llama_cpp.server \
-        --model ${LLAMA_MODEL:-{{ ai_model_storage }}/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf} \
-        --n_gpu_layers -1 \
-        --host 0.0.0.0 \
-        --port {{ ai_api_port }}
+      Environment="LD_LIBRARY_PATH=/usr/local/lib"
+      ExecStart={{ llama_server_bin }} \
+          -m {{ ai_model_storage }}/{{ llama_server_model }} \
+          --alias {{ llama_server_alias }} \
+          --host {{ ai_api_host }} \
+          --port {{ ai_api_port }} \
+          -c {{ llama_server_ctx }} \
+          --parallel {{ llama_server_parallel }} \
+          -ngl 99 \
+          {{ llama_server_extra_args }}
       Restart=on-failure
       RestartSec=10
-      
+      TimeoutStartSec=600
+
       [Install]
       WantedBy=multi-user.target
     dest: /etc/systemd/system/llama-server.service
@@ -158,18 +162,13 @@
       Model Storage: {{ ai_model_storage }}
       API Port: {{ ai_api_port }}
       
-      To start AI API server manually:
-        source {{ ai_venv_path }}/bin/activate
-        python -m llama_cpp.server \
-          --model {{ ai_model_storage }}/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf \
-          --n_gpu_layers -1 \
-          --port {{ ai_api_port }}
-      
+      Model: {{ llama_server_model }} (served as {{ llama_server_alias }})
+
       To enable as systemd service:
         sudo systemctl enable --now llama-server
-      
-      Warp Terminal integration:
-        Configure Warp to use: http://akira.pangolin-vega.ts.net:{{ ai_api_port }}/v1
+
+      Clients use LiteLLM, not this port:
+        http://akira.pangolin-vega.ts.net:4000/v1
       
       ============================================
 

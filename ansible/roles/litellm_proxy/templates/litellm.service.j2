@@ -22,7 +22,9 @@ WorkingDirectory={{ litellm_workdir }}
 Environment=COMPOSE_PROJECT_NAME=litellm
 
 ExecStartPre=-/usr/bin/{{ litellm_container_runtime }}-compose -f {{ litellm_compose_path }} pull
-ExecStart=/usr/bin/{{ litellm_container_runtime }}-compose -f {{ litellm_compose_path }} up -d --remove-orphans
+# --force-recreate: LiteLLM is stateless, and a plain `up -d` reuses an existing
+# container with its old environment, so secrets-sync restarts never took effect.
+ExecStart=/usr/bin/{{ litellm_container_runtime }}-compose -f {{ litellm_compose_path }} up -d --force-recreate --remove-orphans
 ExecReload=/usr/bin/{{ litellm_container_runtime }}-compose -f {{ litellm_compose_path }} restart
 ExecStop=/usr/bin/{{ litellm_container_runtime }}-compose -f {{ litellm_compose_path }} down
 
