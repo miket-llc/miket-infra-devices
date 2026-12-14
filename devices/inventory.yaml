@@ -84,7 +84,6 @@ devices:
           - tag:ai-node
           - tag:workstation
           - tag:rocm
-      terminal: WarpTerminal
       ai_capabilities:
         runtime: ROCm
         inference_engine: llama-cpp-python
@@ -157,7 +156,6 @@ devices:
       network:
         tailscale: enabled
         ssh_enabled: true
-      terminal: WarpTerminal
       notes: Personal development laptop with custom configuration
       
     managed-macbook:

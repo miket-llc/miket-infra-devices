@@ -167,56 +167,6 @@
       tags: [workstation_gui, cursor]
 
 # ========================================
-# Warp Terminal Installation
-# ========================================
-- name: Warp installation block
-  when: warp_enabled | bool
-  block:
-    # Fedora/RHEL - Warp provides a DNF/YUM repo
-    - name: Add Warp repository (Fedora/RHEL)
-      ansible.builtin.yum_repository:
-        name: warp
-        description: Warp Terminal
-        baseurl: https://releases.warp.dev/linux/rpm/stable
-        gpgkey: https://releases.warp.dev/linux/keys/warp.asc
-        gpgcheck: yes
-        enabled: yes
-      when: ansible_os_family == 'RedHat'
-      tags: [workstation_gui, warp]
-
-    - name: Install Warp (Fedora/RHEL)
-      ansible.builtin.dnf:
-        name: warp-terminal
-        state: present
-      when: ansible_os_family == 'RedHat'
-      tags: [workstation_gui, warp]
-
-    # Debian/Ubuntu
-    - name: Add Warp GPG key (Debian/Ubuntu)
-      ansible.builtin.apt_key:
-        url: https://releases.warp.dev/linux/keys/warp.asc
-        keyring: /usr/share/keyrings/warp.gpg
-        state: present
-      when: ansible_os_family == 'Debian'
-      tags: [workstation_gui, warp]
-
-    - name: Add Warp repository (Debian/Ubuntu)
-      ansible.builtin.apt_repository:
-        repo: "deb [arch=amd64 signed-by=/usr/share/keyrings/warp.gpg] https://releases.warp.dev/linux/deb stable main"
-        filename: warp
-        state: present
-      when: ansible_os_family == 'Debian'
-      tags: [workstation_gui, warp]
-
-    - name: Install Warp (Debian/Ubuntu)
-      ansible.builtin.apt:
-        name: warp-terminal
-        state: present
-        update_cache: yes
-      when: ansible_os_family == 'Debian'
-      tags: [workstation_gui, warp]
-
-# ========================================
 # Verification
 # ========================================
 - name: Verify VS Code installation

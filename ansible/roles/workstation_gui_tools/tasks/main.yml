@@ -2,7 +2,7 @@
 
 ---
 # Workstation GUI Tools Role
-# Installs Cursor, Warp, and VS Code on workstation clients
+# Installs Cursor and VS Code on workstation clients
 #
 # SCOPE: Only for hosts with window managers (desktops/workstations)
 # This role should NEVER run on headless servers
@@ -53,7 +53,6 @@
           - "OS Family: {{ ansible_os_family }}"
           - "VS Code:   {{ 'installed' if vscode_enabled else 'skipped' }}"
           - "Cursor:    {{ 'installed' if cursor_enabled else 'skipped' }}"
-          - "Warp:      {{ 'installed' if warp_enabled else 'skipped' }}"
           - ""
           - "═══════════════════════════════════════════════════════════"
       tags: [workstation_gui]

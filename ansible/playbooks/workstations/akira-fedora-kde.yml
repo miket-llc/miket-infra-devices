@@ -37,7 +37,7 @@
 #   4. Configure host firewall (defense-in-depth)
 #   5. Sync secrets from Azure Key Vault
 #   6. Install development tools and container runtime
-#   7. Install GUI applications (VS Code, Warp, Cursor)
+#   7. Install GUI applications (VS Code, Cursor)
 #
 # =============================================================================
 
@@ -183,7 +183,7 @@
           ✅ Development Environment
              - Container runtime: Podman
              - Dev tools: git, tmux, neovim, etc.
-             - GUI apps: VS Code, Warp, Cursor
+             - GUI apps: VS Code, Cursor
           
           ═══════════════════════════════════════════════════════════════
           

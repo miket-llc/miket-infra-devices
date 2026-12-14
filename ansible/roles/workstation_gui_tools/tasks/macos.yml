@@ -44,16 +44,6 @@
       tags: [workstation_gui, cursor]
 
     # ========================================
-    # Warp Terminal Installation
-    # ========================================
-    - name: Install Warp (macOS)
-      community.general.homebrew_cask:
-        name: warp
-        state: present
-      when: warp_enabled | bool
-      tags: [workstation_gui, warp]
-
-    # ========================================
     # Verification
     # ========================================
     - name: Check VS Code installation
@@ -70,19 +60,11 @@
       when: cursor_enabled | bool
       tags: [workstation_gui, verify]
 
-    - name: Check Warp installation
-      ansible.builtin.stat:
-        path: /Applications/Warp.app
-      register: warp_mac_check
-      when: warp_enabled | bool
-      tags: [workstation_gui, verify]
-
     - name: Display verification results (macOS)
       ansible.builtin.debug:
         msg:
           - "VS Code: {{ 'installed' if (vscode_mac_check.stat.exists | default(false)) else 'not installed' }}"
           - "Cursor: {{ 'installed' if (cursor_mac_check.stat.exists | default(false)) else 'not installed' }}"
-          - "Warp: {{ 'installed' if (warp_mac_check.stat.exists | default(false)) else 'not installed' }}"
       tags: [workstation_gui, verify]
 
 

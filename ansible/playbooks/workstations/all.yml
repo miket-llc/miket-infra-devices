@@ -39,7 +39,7 @@
           
           Deployment Phases:
             1. common_dev_tools      - Baseline dev tooling (git, gh, jq, etc.)
-            2. workstation_gui_tools - GUI apps (Cursor, Warp, VS Code)
+            2. workstation_gui_tools - GUI apps (Cursor, VS Code)
           
           ═══════════════════════════════════════════════════════════════
       tags: [always]
@@ -82,7 +82,7 @@
           OS:   {{ ansible_os_family }}
           
           ✅ Dev Tools installed
-          ✅ GUI Tools installed (Cursor, Warp, VS Code)
+          ✅ GUI Tools installed (Cursor, VS Code)
           
           ═══════════════════════════════════════════════════════════════
       tags: [always]

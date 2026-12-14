@@ -7,7 +7,7 @@
 #
 # Configures Linux workstations (hosts with window managers) with:
 # - Common dev tools (git, gh, jq, btop, etc.)
-# - Workstation GUI tools (Cursor, Warp, VS Code)
+# - Workstation GUI tools (Cursor, VS Code)
 #
 # USAGE:
 #   Full deployment:
@@ -45,7 +45,7 @@
           Deployment Phases:
             1. common_dev_tools       - Baseline dev tooling (git, gh, jq, etc.)
             2. podman_standard_linux  - Container runtime (Podman + Docker CLI compat)
-            3. workstation_gui_tools  - GUI apps (Cursor, Warp, VS Code)
+            3. workstation_gui_tools  - GUI apps (Cursor, VS Code)
           
           ═══════════════════════════════════════════════════════════════
       tags: [always]
@@ -68,7 +68,7 @@
     # ========================================
     # Phase 3: Workstation GUI Tools
     # ========================================
-    # Cursor, Warp, VS Code - only for GUI-capable hosts
+    # Cursor, VS Code - only for GUI-capable hosts
     - role: workstation_gui_tools
       tags: [workstation_gui]
 
@@ -91,12 +91,10 @@
           ✅ GUI Tools
              - VS Code: {{ 'installed' if vscode_enabled else 'skipped' }}
              - Cursor:  {{ 'installed' if cursor_enabled else 'skipped' }}
-             - Warp:    {{ 'installed' if warp_enabled else 'skipped' }}
           
           Launch apps from applications menu or:
             code .
             cursor .
-            warp
           
           ═══════════════════════════════════════════════════════════════
       tags: [always]

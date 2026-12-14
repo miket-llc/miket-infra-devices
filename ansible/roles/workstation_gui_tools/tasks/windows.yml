@@ -54,23 +54,6 @@
   tags: [workstation_gui, cursor]
 
 # ========================================
-# Warp Terminal (Not available on Windows)
-# ========================================
-- name: Note Warp not available on Windows
-  ansible.builtin.debug:
-    msg: "Warp Terminal is not available for Windows. Consider Windows Terminal instead."
-  when: warp_enabled | bool
-  tags: [workstation_gui, warp]
-
-# Install Windows Terminal as alternative
-- name: Install Windows Terminal
-  win_chocolatey:
-    name: microsoft-windows-terminal
-    state: present
-  when: warp_enabled | bool
-  tags: [workstation_gui, warp]
-
-# ========================================
 # Verification
 # ========================================
 - name: Verify VS Code installation (Windows)
@@ -85,7 +68,6 @@
   ansible.builtin.debug:
     msg:
       - "VS Code: {{ vscode_version_win.stdout_lines[0] | default('not installed') if vscode_enabled else 'skipped' }}"
-      - "Windows Terminal: installed (Warp alternative)"
   tags: [workstation_gui, verify]
 
 

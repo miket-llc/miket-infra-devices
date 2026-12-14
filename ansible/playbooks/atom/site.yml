@@ -121,7 +121,6 @@
     # Phase 3: Workstation GUI Tools
     # ========================================
     # - Cursor (AI code editor)
-    # - Warp Terminal
     # - VS Code
     # These ARE essential - can't do recovery work without tools!
     - role: workstation_gui_tools

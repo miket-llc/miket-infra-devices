@@ -64,7 +64,6 @@ services:
   - NVIDIA Container Toolkit
   # Development IDEs
   - VS Code (Flatpak)
-  - Warp Terminal (Flatpak)
   # Remote Access
   - NoMachine (remote desktop)
 

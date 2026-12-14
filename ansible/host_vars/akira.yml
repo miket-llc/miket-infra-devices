@@ -221,7 +221,6 @@ workstation_packages:
 # Flatpaks for workstation
 flatpak_apps:
   - com.visualstudio.code
-  - dev.warp.Warp
   - io.github.ArcticFox-Dev.ArcticFox.Cursor
 
 # =============================================================================

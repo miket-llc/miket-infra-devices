@@ -131,7 +131,7 @@
           ✅ Development Environment
              - Container runtime: Podman
              - Dev tools: git, tmux, neovim, etc.
-             - GUI apps: VS Code, Warp
+             - GUI apps: VS Code
 
           ✅ LLM Client Access
              - Gateway: http://akira.pangolin-vega.ts.net:4000

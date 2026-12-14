@@ -156,7 +156,7 @@
           ✅ Development Environment
              - Container runtime: Podman
              - Dev tools: git, tmux, neovim, etc.
-             - GUI apps: VS Code, Warp
+             - GUI apps: VS Code
           
           ═══════════════════════════════════════════════════════════════
           

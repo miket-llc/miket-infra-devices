@@ -83,6 +83,5 @@ flathub_repo: "https://dl.flathub.org/repo/flathub.flatpakrepo"
 # Common Flatpak applications (DE-agnostic)
 linux_desktop_flatpaks:
   - com.visualstudio.code
-  - dev.warp.Warp
   # - io.github.ArcticFox-Dev.ArcticFox.Cursor  # Cursor IDE when available
 

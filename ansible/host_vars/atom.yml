@@ -181,7 +181,6 @@ nfs_enabled: false
 workstation_gui_tools_enabled: false
 vscode_enabled: false
 cursor_enabled: false
-warp_enabled: false
 
 # ========================================
 # SELinux Configuration

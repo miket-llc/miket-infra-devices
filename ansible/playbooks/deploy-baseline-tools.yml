@@ -6,8 +6,7 @@
 # This playbook installs the standard toolset required on all PHC devices:
 # 1. Azure CLI - Required for Key Vault secret access (prerequisite for many roles)
 # 2. Tailscale - Already installed via bootstrap, this configures it
-# 3. Warp Terminal - Modern terminal (Linux/macOS)
-# 4. Codex CLI - AI-powered CLI assistant
+# 3. Codex CLI - AI-powered CLI assistant
 #
 # Usage:
 #   # Deploy to all devices
@@ -40,7 +39,6 @@
           Tools to install:
           • Azure CLI (required for Key Vault access)
           • Tailscale configuration
-          • Warp Terminal (Linux/macOS only)
           • Codex CLI (AI assistant)
           ═══════════════════════════════════════════════════════════════
 

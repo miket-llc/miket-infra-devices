@@ -168,8 +168,8 @@
       To enable as systemd service:
         sudo systemctl enable --now llama-server
       
-      Warp Terminal integration:
-        Configure Warp to use: http://akira.pangolin-vega.ts.net:{{ ai_api_port }}/v1
+      LLM client integration:
+        Point OpenAI-compatible clients at: http://akira.pangolin-vega.ts.net:{{ ai_api_port }}/v1
       
       ============================================
 

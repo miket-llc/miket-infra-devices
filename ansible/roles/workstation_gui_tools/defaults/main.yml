@@ -2,7 +2,7 @@
 
 ---
 # Workstation GUI Tools Role Defaults
-# Installs Cursor, Warp, and VS Code on workstation clients
+# Installs Cursor and VS Code on workstation clients
 # ONLY for hosts with window managers (linux_workstations, windows_workstations)
 
 # Master toggle
@@ -24,12 +24,6 @@ cursor_linux_api_url: "https://www.cursor.com/api/download?platform=linux-x64&re
 cursor_linux_install_dir: "/opt/cursor"
 # Fallback direct URL (may be outdated)
 cursor_linux_appimage_url: "https://downloads.cursor.com/production/latest/linux/x64/Cursor-latest-x86_64.AppImage"
-
-# ========================================
-# Warp Terminal Configuration
-# ========================================
-warp_enabled: true
-# Warp is currently Linux and macOS only (no Windows support yet)
 
 # ========================================
 # Cool Retro Term Configuration

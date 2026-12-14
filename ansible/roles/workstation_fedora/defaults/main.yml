@@ -82,7 +82,6 @@ workstation_packages:
 # Flatpak applications
 flatpak_apps:
   - com.visualstudio.code
-  - dev.warp.Warp
   # Cursor (if available)
   # - io.github.ArcticFox-Dev.ArcticFox.Cursor
 

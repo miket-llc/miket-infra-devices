@@ -7,7 +7,7 @@
 #
 # Configures macOS workstations (count-zero) with:
 # - Common dev tools (git, gh, jq, btop, etc.)
-# - Workstation GUI tools (Cursor, Warp, VS Code)
+# - Workstation GUI tools (Cursor, VS Code)
 #
 # USAGE:
 #   Full deployment:
@@ -43,7 +43,7 @@
           
           Deployment Phases:
             1. common_dev_tools      - Baseline dev tooling (git, gh, jq, etc.)
-            2. workstation_gui_tools - GUI apps (Cursor, Warp, VS Code)
+            2. workstation_gui_tools - GUI apps (Cursor, VS Code)
           
           ═══════════════════════════════════════════════════════════════
       tags: [always]
@@ -75,12 +75,10 @@
           ✅ GUI Tools (via Homebrew Cask)
              - VS Code:  installed in /Applications
              - Cursor:   installed in /Applications
-             - Warp:     installed in /Applications
           
           Launch apps from Spotlight or:
             code .
             cursor .
-            open -a Warp
           
           ═══════════════════════════════════════════════════════════════
       tags: [always]
